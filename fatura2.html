@@ -14,6 +14,7 @@
     --accent: #ff7a00;
     --accent-ink: #ffffff;
     --check-bg: #fff1e0;
+    --warn: #b3261e;
     --bar: #1d1a17;
     --bar-ink: #faf7f2;
     box-sizing: border-box;
@@ -23,12 +24,12 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #17140f; --surface: #211d17; --ink: #f3ede4; --muted: #a39a8e;
-      --line: #342e26; --check-bg: #3a2a14; --bar: #f3ede4; --bar-ink: #17140f;
+      --line: #342e26; --check-bg: #3a2a14; --warn: #ff8a7a; --bar: #f3ede4; --bar-ink: #17140f;
     }
   }
   :root[data-theme="dark"] {
     --bg: #17140f; --surface: #211d17; --ink: #f3ede4; --muted: #a39a8e;
-    --line: #342e26; --check-bg: #3a2a14; --bar: #f3ede4; --bar-ink: #17140f;
+    --line: #342e26; --check-bg: #3a2a14; --warn: #ff8a7a; --bar: #f3ede4; --bar-ink: #17140f;
   }
   *, *::before, *::after { box-sizing: inherit; }
   html { scroll-padding-top: env(safe-area-inset-top, 0px); }
@@ -78,6 +79,11 @@
   .desc { font-weight: 600; overflow-wrap: anywhere; }
   .meta { color: var(--muted); font-size: 0.88rem; }
   .val { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  li.on { background: var(--check-bg); }
+  .parte { display: none; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0 14px 12px 52px; font-size: 0.9rem; color: var(--muted); }
+  li.on .parte { display: flex; }
+  .parte input[type="text"] { width: 120px; padding: 8px 10px; border-radius: 8px; }
+  .aviso { color: var(--warn); font-size: 0.85rem; }
   .note { color: var(--muted); font-size: 0.88rem; margin-top: 18px; }
 
   .bar {
@@ -116,6 +122,7 @@
     <ol>
       <li>Escreva seu nome.</li>
       <li>Marque só as compras que foram suas.</li>
+      <li>Se dividiu uma compra com alguém, escreva só a sua parte no campo que aparece embaixo dela.</li>
       <li>Toque em “Enviar no WhatsApp” lá embaixo.</li>
     </ol>
   </div>
@@ -142,23 +149,40 @@
 
 <script>
 // [data, descrição, valor em centavos]
-const CARDS = [{"name": "Cartão final 5157", "items": [["09/05/2026", "REC IMPORTADOS (parcela 6 de 18)", 4794], ["16/05/2026", "RR BABY CONFECCOES LTD (parcela 6 de 10)", 18150], ["17/07/2026", "BETO OTICA CABO (parcela 4 de 7)", 7857], ["01/08/2026", "ANA KELLY DA SILVA AR (parcela 3 de 6)", 23333], ["06/08/2026", "TikTok Shop *URBANCELL (parcela 3 de 12)", 12614], ["05/09/2026", "ASSAI ATACADISTA LJ198 (parcela 2 de 2)", 55797], ["18/09/2026", "TUDO PARA PRESENTES CO (parcela 2 de 3)", 3366], ["24/09/2026", "ASSAI ATACADISTA LJ198 (parcela 2 de 2)", 11922], ["24/09/2026", "IMAGEMAIS (parcela 2 de 3)", 7333], ["02/10/2026", "JOSINALVA JOSEFA DA SI", 8350], ["04/10/2026", "MP *ROBBEBIIDAS", 1300], ["06/10/2026", "E J DE SOUZA PANIFICAD", 4316], ["09/10/2026", "NORDESTINO 11 (parcela 1 de 2)", 3349], ["09/10/2026", "JIM.COM* 64527426 WES", 2300], ["09/10/2026", "CABO MIX (parcela 1 de 3)", 6334], ["09/10/2026", "LP SAUDE CABO (parcela 1 de 3)", 5600], ["10/10/2026", "LOJAO TUDO 18", 11400], ["10/10/2026", "MX MODAS (parcela 1 de 4)", 7875], ["10/10/2026", "APPLE NORDESTE COMERCI", 1790], ["10/10/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 13488], ["10/10/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 56935], ["12/10/2026", "ASSAI ATACADISTA LJ198", 2641], ["13/10/2026", "LLA VARIEDADES (parcela 1 de 4)", 14500], ["13/10/2026", "ASSAI ATACADISTA LJ198", 3648], ["13/10/2026", "FARMA SAUDE", 2200], ["15/10/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 1741], ["15/10/2026", "FARMA SAUDE", 1000], ["16/10/2026", "NORDESTINO 11", 1182], ["17/10/2026", "JOAO DAMIAO DOS SANTOS", 1600], ["17/10/2026", "ASSAI ATACADISTA LJ198", 2278], ["17/10/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 5528], ["18/10/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 4661], ["18/10/2026", "ASSAI ATACADISTA LJ198", 1318], ["19/10/2026", "ASSAI ATACADISTA LJ198", 2268], ["19/10/2026", "ASSAI ATACADISTA LJ198", 5079], ["20/10/2026", "ASSAI ATACADISTA LJ198", 3738], ["23/10/2026", "MP *ROBBEBIIDAS", 2500], ["23/10/2026", "MP *ROBBEBIIDAS", 1650], ["23/10/2026", "ADEMILSON GOMES BARBOS", 3000], ["24/10/2026", "MP *ROBBEBIIDAS", 2400], ["24/10/2026", "NORDESTINO 11 (parcela 1 de 2)", 3675], ["25/10/2026", "NOSSA COZINHA", 1200], ["25/10/2026", "NOSSA COZINHA", 1200], ["25/10/2026", "MP *ROBBEBIIDAS", 1700], ["26/10/2026", "ASSAI ATACADISTA LJ198", 1740], ["26/10/2026", "ASSAI ATACADISTA LJ198", 3758], ["27/10/2026", "CASTRO HORTIFRUTI", 4277], ["28/10/2026", "ASSAI ATACADISTA LJ198", 3978], ["29/10/2026", "LMIMPORTS", 3403], ["29/10/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 6254]]}, {"name": "Cartão final 3897", "items": [["25/11/2025", "MP *MERCADOPOLULA (parcela 12 de 12)", 44166], ["04/07/2026", "MAGALU FL 865 (parcela 4 de 10)", 18640], ["02/09/2026", "SHOPEE *i8fplmev53 (parcela 2 de 5)", 16659], ["04/10/2026", "DB GELADOS E DESTILAD C", 3000], ["04/10/2026", "JR BEBIDAS", 2300]]}];
-const VENC = "07/11/2026";
+const CARDS = [{"name": "Cartão final 5157", "items": [["09/05/2026", "REC IMPORTADOS (parcela 7 de 18)", 4794], ["16/05/2026", "RR BABY CONFECCOES LTD (parcela 7 de 10)", 18150], ["17/07/2026", "BETO OTICA CABO (parcela 5 de 7)", 7857], ["01/08/2026", "ANA KELLY DA SILVA AR (parcela 4 de 6)", 23333], ["06/08/2026", "TikTok Shop *URBANCELL (parcela 4 de 12)", 12614], ["18/09/2026", "TUDO PARA PRESENTES CO (parcela 3 de 3)", 3366], ["24/09/2026", "IMAGEMAIS (parcela 3 de 3)", 7333], ["09/10/2026", "CABO MIX (parcela 2 de 3)", 6333], ["09/10/2026", "LP SAUDE CABO (parcela 2 de 3)", 5600], ["09/10/2026", "NORDESTINO 11 (parcela 2 de 2)", 3348], ["10/10/2026", "ASSAI ATACADISTA LJ198 (parcela 2 de 2)", 13487], ["10/10/2026", "ASSAI ATACADISTA LJ198 (parcela 2 de 2)", 56934], ["10/10/2026", "MX MODAS (parcela 2 de 4)", 7875], ["13/10/2026", "LLA VARIEDADES (parcela 2 de 4)", 14500], ["15/10/2026", "ASSAI ATACADISTA LJ198 (parcela 2 de 2)", 1740], ["17/10/2026", "ASSAI ATACADISTA LJ198 (parcela 2 de 2)", 5527], ["18/10/2026", "ASSAI ATACADISTA LJ198 (parcela 2 de 2)", 4661], ["24/10/2026", "NORDESTINO 11 (parcela 2 de 2)", 3675], ["29/10/2026", "ASSAI ATACADISTA LJ198 (parcela 2 de 2)", 6253], ["31/10/2026", "MP *ROBBEBIIDAS", 1650], ["31/10/2026", "MP *ROBBEBIIDAS", 2200], ["31/10/2026", "SR FARMACIA", 3898], ["01/11/2026", "MP *EJDESOUZA", 2650], ["01/11/2026", "E J DE SOUZA PANIFICAD", 2415], ["02/11/2026", "MP *ROBBEBIIDAS", 1750], ["02/11/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 2664], ["03/11/2026", "JOAO DAMIAO DOS SANTOS", 1300], ["03/11/2026", "ROB BEBIDAS E ALIMENTO", 2400], ["04/11/2026", "NORDESTINO 11", 4057], ["04/11/2026", "JOAO DAMIAO DOS SANTOS", 650], ["04/11/2026", "LMIMPORTS (parcela 1 de 6)", 36736], ["04/11/2026", "E J DE SOUZA PANIFICAD", 1757], ["05/11/2026", "JOAO DAMIAO DOS SANTOS", 2200], ["06/11/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 42912], ["06/11/2026", "AQUARELLA MAGAZINE (parcela 1 de 2)", 2635], ["06/11/2026", "ASSAI ATACADISTA LJ198", 2030], ["06/11/2026", "ASSAI ATACADISTA LJ198", 1480], ["06/11/2026", "SUPERMERCADO ARCO MIX", 3894], ["07/11/2026", "MP *ROBBEBIIDAS", 4500], ["07/11/2026", "EBN*TIKTOK SH (parcela 1 de 5)", 3787], ["07/11/2026", "EBN*TIKTOK SH (parcela 1 de 5)", 5404], ["07/11/2026", "ASSAI ATACADISTA LJ198", 3719], ["07/11/2026", "EBN*TIKTOK SH (parcela 1 de 2)", 2787], ["07/11/2026", "EBN*TIKTOK SH (parcela 1 de 3)", 2079], ["08/11/2026", "JOSINALVA JOSEFA DA SI", 5550], ["08/11/2026", "SR FARMACIA", 3299], ["09/11/2026", "OTMOINDUSTRIAECOMERCIO (parcela 1 de 3)", 2294], ["10/11/2026", "EBN*TikTok Shop (parcela 1 de 2)", 9996], ["10/11/2026", "AMANDARAMOSMODASLTDA (parcela 1 de 2)", 3723], ["11/11/2026", "JOAO DAMIAO DOS SANTOS", 1300], ["12/11/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 13921], ["12/11/2026", "SR FARMACIA", 4798], ["15/11/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 4555], ["15/11/2026", "FARMA SAUDE", 6500], ["16/11/2026", "CABELEIREIRO", 14000], ["18/11/2026", "MP *ROBBEBIIDAS", 1700], ["18/11/2026", "CHINELARIA PRIME COMER", 9998], ["19/11/2026", "INFPAY* JANE OTICA LT (parcela 1 de 3)", 16877], ["19/11/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 11296], ["20/11/2026", "MP *ROBBEBIIDAS", 3800], ["21/11/2026", "VeronildoAugustod", 1900], ["21/11/2026", "VAREJAO BRASILEIRO LTD", 4734], ["21/11/2026", "ASSAI ATACADISTA LJ198", 1099], ["22/11/2026", "99APP *99App", 396], ["23/11/2026", "JOAO DAMIAO DOS SANTOS", 1200], ["23/11/2026", "LANCHONETE REI DAS MAS", 1300], ["23/11/2026", "EBN*TIKTOK SH (parcela 1 de 2)", 4643], ["24/11/2026", "MP *RICARDOMARCOL", 4900], ["24/11/2026", "MP *ROBBEBIIDAS", 2150], ["24/11/2026", "LMIMPORTS (parcela 1 de 4)", 39890], ["24/11/2026", "VAREJAO BRASILEIRO LTD (parcela 1 de 2)", 2220], ["25/11/2026", "JOSINALVA JOSEFA DA SI", 7600], ["26/11/2026", "JOAO DAMIAO DOS SANTOS", 1600], ["26/11/2026", "JOAO DAMIAO DOS SANTOS", 1000], ["26/11/2026", "NORDESTINO 11 (parcela 1 de 2)", 3422], ["27/11/2026", "REC CEL VISTA", 3500], ["27/11/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 16675], ["27/11/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 4)", 2999], ["27/11/2026", "MP *NAFTALIANAMAR", 1000], ["27/11/2026", "NORDESTINO 11 (parcela 1 de 3)", 5251], ["27/11/2026", "99APP *99App", 550], ["27/11/2026", "ASSAI ATACADISTA LJ198", 4459], ["28/11/2026", "JOAO DAMIAO DOS SANTOS", 1100], ["29/11/2026", "ASSAI ATACADISTA LJ198 (parcela 1 de 2)", 4188]]}, {"name": "Cartão final 3897", "items": [["04/07/2026", "MAGALU FL 865 (parcela 5 de 10)", 18640], ["02/09/2026", "SHOPEE *i8fplmev53 (parcela 3 de 5)", 16659], ["01/11/2026", "AILTON HORTIFRUTI", 8047], ["22/11/2026", "GLACAI", 2185]]}];
+const VENC = "07/12/2026";
 const BANCO = "Inter";
-const TOTAL_FATURA = 447085;
+const TOTAL_FATURA = 589058;
 
 const brl = c => (c < 0 ? "- " : "") + "R$ " + (Math.abs(c)/100).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const KEY = "fatura-" + BANCO.toLowerCase() + "-" + VENC.split("/").reverse().join("-");
 let checked = new Set();
+let parts = {};
 let who = "";
 
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (saved) { checked = new Set(saved.checked || []); who = saved.who || ""; }
+  if (saved) { checked = new Set(saved.checked || []); who = saved.who || ""; parts = saved.parts || {}; }
 } catch (e) {}
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ checked: [...checked], who })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ checked: [...checked], who, parts })); } catch (e) {}
+}
+
+// lê "100", "100,50", "1.234,56" -> centavos (ou null se vazio/inválido)
+function lerValor(txt) {
+  let s = String(txt).replace(/R\$|\s/g, "");
+  if (!s) return null;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");  // "2.500" = dois mil e quinhentos
+  const n = parseFloat(s);
+  if (!isFinite(n) || n <= 0) return null;
+  return Math.round(n * 100);
+}
+// valor que a pessoa assumiu naquela compra (a parte dela, ou a compra inteira)
+function valorDe(id, full) {
+  const p = parts[id];
+  return p && p > 0 && p < full ? p : full;
 }
 
 const lists = document.getElementById("lists");
@@ -177,6 +201,7 @@ CARDS.forEach((card, ci) => {
   ul.className = "list";
   card.items.forEach((it, ii) => {
     const id = ci + "-" + ii;
+    const full = it[2];
     const li = document.createElement("li");
     const lab = document.createElement("label");
     lab.className = "row";
@@ -186,12 +211,41 @@ CARDS.forEach((card, ci) => {
     const d = document.createElement("div"); d.className = "desc"; d.textContent = it[1];
     const m = document.createElement("div"); m.className = "meta"; m.textContent = it[0];
     info.append(d, m);
-    const v = document.createElement("span"); v.className = "val"; v.textContent = brl(it[2]);
+    const v = document.createElement("span"); v.className = "val"; v.textContent = brl(full);
     lab.append(cb, info, v);
     li.appendChild(lab);
+    li.classList.toggle("on", cb.checked);
+
+    if (full > 0) {
+      const parte = document.createElement("div");
+      parte.className = "parte";
+      const lbl = document.createElement("label");
+      lbl.htmlFor = "p" + id;
+      lbl.textContent = "Dividiu com alguém? Sua parte: R$";
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.id = "p" + id; inp.inputMode = "decimal"; inp.autocomplete = "off";
+      inp.placeholder = brl(full).replace("R$ ", "");
+      if (parts[id]) inp.value = (parts[id] / 100).toFixed(2).replace(".", ",");
+      const aviso = document.createElement("span"); aviso.className = "aviso";
+      parte.append(lbl, inp, aviso);
+      li.appendChild(parte);
+      inp.addEventListener("input", () => {
+        const c = lerValor(inp.value);
+        if (c === null || c >= full) {
+          delete parts[id];
+          aviso.textContent = (c !== null && c > full) ? "Maior que a compra (" + brl(full) + ")" : "";
+        } else {
+          parts[id] = c;
+          aviso.textContent = "";
+        }
+        save(); update();
+      });
+    }
+
     ul.appendChild(li);
     cb.addEventListener("change", () => {
       cb.checked ? checked.add(id) : checked.delete(id);
+      li.classList.toggle("on", cb.checked);
       save(); update();
     });
   });
@@ -201,28 +255,29 @@ CARDS.forEach((card, ci) => {
 function selected() {
   const out = [];
   CARDS.forEach((card, ci) => card.items.forEach((it, ii) => {
-    if (checked.has(ci + "-" + ii)) out.push({ card: card.name, it });
+    const id = ci + "-" + ii;
+    if (checked.has(id)) out.push({ card: card.name, it, val: valorDe(id, it[2]) });
   }));
   return out;
 }
 
 function update() {
   const sel = selected();
-  const sum = sel.reduce((s, x) => s + x.it[2], 0);
+  const sum = sel.reduce((s, x) => s + x.val, 0);
   document.getElementById("count").textContent = sel.length + (sel.length === 1 ? " item marcado" : " itens marcados");
   document.getElementById("total").textContent = brl(sum);
 }
 
 function buildMessage() {
   const sel = selected();
-  const sum = sel.reduce((s, x) => s + x.it[2], 0);
+  const sum = sel.reduce((s, x) => s + x.val, 0);
   const name = whoInput.value.trim();
   let t = "Fatura " + BANCO + " " + VENC + "\n";
   t += "Nome: " + name + "\n\n";
   let last = "";
   sel.forEach(x => {
     if (x.card !== last) { t += (last ? "\n" : "") + x.card + "\n"; last = x.card; }
-    t += "- " + x.it[0].slice(0, 5) + " " + x.it[1] + " – " + brl(x.it[2]) + "\n";
+    t += "- " + x.it[0].slice(0, 5) + " " + x.it[1] + " – " + brl(x.val) + (x.val !== x.it[2] ? " (de " + brl(x.it[2]) + ")" : "") + "\n";
   });
   t += "\nTotal: " + brl(sum);
   return t;
