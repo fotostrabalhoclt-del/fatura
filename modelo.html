@@ -153,6 +153,7 @@ const CARDS = __CARDS__;
 const VENC = __VENC__;
 const BANCO = __BANCO__;
 const TOTAL_FATURA = __TOTAL__;
+const ANTECIPADO = __ANTECIPADO__;
 
 const brl = c => (c < 0 ? "- " : "") + "R$ " + (Math.abs(c)/100).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const KEY = "fatura-" + BANCO.toLowerCase() + "-" + VENC.split("/").reverse().join("-");
@@ -321,7 +322,10 @@ document.getElementById("copy").addEventListener("click", async () => {
 });
 
 document.getElementById("h1").textContent = "Fatura " + BANCO + " – vence " + VENC;
-document.getElementById("sub").textContent = "Total da fatura: " + brl(TOTAL_FATURA);
+const somaCompras = CARDS.reduce((s, c) => s + c.items.reduce((a, i) => a + i[2], 0), 0);
+document.getElementById("sub").textContent = ANTECIPADO > 0
+  ? "Compras: " + brl(somaCompras) + " − já pago antecipado: " + brl(ANTECIPADO) + " = fatura " + brl(TOTAL_FATURA)
+  : "Total da fatura: " + brl(TOTAL_FATURA);
 document.title = "Checklist da fatura " + BANCO + " – " + VENC;
 update();
 </script>

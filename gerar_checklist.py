@@ -95,6 +95,12 @@ def analisar_inter(texto):
     return venc, total, cartoes, totais
 
 
+def achar_antecipado(texto):
+    """Inter: valor de parcelas que já foi pago antes (é descontado da fatura)."""
+    m = re.search(r"Valor\s+antecipado\s+R\$\s*(" + VALOR + ")", texto, re.I)
+    return centavos(m.group(1)) if m else 0
+
+
 # ----------------------------------------------------------------------- Itaú
 # Linha de compra: "08/07  VitorViniciusDa 03/03     199,16"  (pode ter 2 colunas na mesma linha)
 RE_ITEM_ITAU = re.compile(
@@ -192,6 +198,7 @@ def main():
         banco = "Inter"
         venc, total, cartoes, totais = analisar_inter(texto)
     print("Banco:", banco)
+    antecipado = achar_antecipado(texto) if banco == "Inter" else 0
     if not venc or not cartoes:
         sys.exit("Não consegui ler a fatura. O formato do PDF mudou?")
 
@@ -207,9 +214,13 @@ def main():
             c["name"], len(c["items"]), reais(soma),
             reais(esperado) if esperado is not None else "?",
             "OK" if esperado == soma else "DIFERENTE"))
-    if total is not None and total != soma_geral:
+    if total is not None and total != soma_geral - antecipado:
         ok = False
-        print("  Total da fatura {} != soma das compras {}".format(reais(total), reais(soma_geral)))
+        print("  Total da fatura {} != soma das compras {} - antecipado {}".format(
+            reais(total), reais(soma_geral), reais(antecipado)))
+    elif antecipado:
+        print("  Valor antecipado (já pago): {}  ->  compras {} - antecipado {} = fatura {}  OK".format(
+            reais(antecipado), reais(soma_geral), reais(antecipado), reais(total)))
     if not ok:
         print("ATENÇÃO: os valores não bateram. Confira o checklist antes de enviar.")
 
@@ -220,6 +231,7 @@ def main():
     html = (modelo.replace("__CARDS__", json.dumps(cartoes, ensure_ascii=False))
                   .replace("__VENC__", json.dumps(venc))
                   .replace("__BANCO__", json.dumps(banco, ensure_ascii=False))
+                  .replace("__ANTECIPADO__", str(antecipado))
                   .replace("__TOTAL__", str(total if total is not None else soma_geral)))
     with open(args.saida, "w", encoding="utf-8") as f:
         f.write(html)
